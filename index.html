@@ -161,6 +161,7 @@
       opacity:.90;
       font-weight:750;
     }
+    .hint:empty{ display:none; } /* so stage 2 has ONLY the question */
 
     /* Sticker-like buttons (not bland) */
     .choices{
@@ -276,6 +277,80 @@
       background: linear-gradient(135deg, #d7f2ff, #efe9ff);
     }
 
+    /* ===== (3) Heart-shaped bigger S&T popup ===== */
+    .heartModal{
+      --hs: min(560px, 90vw);          /* bigger */
+      width: var(--hs);
+      height: var(--hs);
+      background: linear-gradient(135deg, #ff1f5a, #ff4d8d);
+      border: 1px solid rgba(255,255,255,.28);
+      box-shadow: 0 30px 95px rgba(255,0,70,.35);
+      border-radius: 26px;
+      padding:0;
+      transform: rotate(-45deg);
+      overflow: visible;
+    }
+    /* override default decoration */
+    .heartModal:before{
+      content:"";
+      position:absolute;
+      width: var(--hs);
+      height: var(--hs);
+      left:0;
+      top:-50%;
+      background: inherit;
+      border-radius: 50%;
+      pointer-events:none;
+    }
+    .heartModal:after{
+      content:"";
+      position:absolute;
+      width: var(--hs);
+      height: var(--hs);
+      left:50%;
+      top:0;
+      background: inherit;
+      border-radius: 50%;
+      pointer-events:none;
+    }
+    .heartInner{
+      position:absolute;
+      inset:0;
+      transform: rotate(45deg);
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding: 70px 34px 42px;
+      color:#fff;
+    }
+    .heartInner h2{
+      margin:0 0 10px;
+      font-size: clamp(28px, 6vw, 48px);
+      font-weight:1000;
+      letter-spacing:.3px;
+      text-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .heartInner p{
+      margin:0 0 18px;
+      font-weight:900;
+      opacity:.95;
+      font-size: clamp(14px, 2.8vw, 18px);
+      text-shadow: 0 10px 26px rgba(0,0,0,.22);
+    }
+    .heartInner .miniBtn{
+      background: rgba(255,255,255,.92);
+      color:#ff1f5a;
+      border: 1px solid rgba(255,255,255,.75);
+      box-shadow: 0 18px 40px rgba(0,0,0,.18);
+      padding: 14px 22px;
+      font-size: 18px;
+    }
+
+    @media (max-width: 520px){
+      .heartModal{ --hs: min(480px, 92vw); }
+      .heartInner{ padding: 62px 26px 38px; }
+    }
+
     /* ===== Love screen after "Forever" ===== */
     .loveScreen{
       position:fixed; inset:0;
@@ -356,7 +431,6 @@
       .no .sticker{width: 150px; height: 64px}
       .label{font-size: 19px}
     }
-
     @media (max-width: 380px){
       .sticker{width: 175px; height: 70px}
       .no .sticker{width: 140px; height: 62px}
@@ -381,7 +455,7 @@
       <div class="top">
         <div class="gifBubble" aria-hidden="true">
           <img id="mainGif" alt="calm romantic gif" referrerpolicy="no-referrer"
-               src="https://media.giphy.com/media/hrGFiQ3sDtKLpmLWBk/giphy.gif">
+               src="https://media.giphy.com/media/4N1wOi78ZGzSB6H7vK/giphy.gif">
         </div>
 
         <div class="copy">
@@ -425,13 +499,17 @@
     </div>
   </div>
 
-  <!-- S&T Forever popup (only one option: Forever) -->
+  <!-- (3) S&T Forever popup bigger + heart-shaped red -->
   <div class="overlay" id="foreverOverlay" role="dialog" aria-modal="true">
-    <div class="modal">
-      <h2>S&amp;T Forever 💘</h2>
-      <p>Officially certified by the Universe ✨</p>
-      <div class="row">
-        <button class="miniBtn" id="foreverBtn">Forever 💞</button>
+    <div class="modal heartModal">
+      <div class="heartInner">
+        <div>
+          <h2>S&amp;T Forever 💘</h2>
+          <p>Officially certified by the Universe ✨</p>
+          <div class="row">
+            <button class="miniBtn" id="foreverBtn">Forever 💞</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -441,14 +519,14 @@
     <div class="loveCard">
       <div class="loveGif">
         <img id="loveGif" alt="i love you gif" referrerpolicy="no-referrer"
-             src="https://media.giphy.com/media/6xSCCCrqh5UqKADRb9/giphy.gif">
+             src="https://media1.tenor.com/m/AH5PNAFwozkAAAAd/ghibli-howl.gif">
       </div>
       <div class="loveTitle">I love you 💖</div>
       <p class="loveSub">Now come here. You owe me a hug. 🫶</p>
     </div>
   </div>
 
-  <!-- Doom mode (kept) -->
+  <!-- Doom mode (kept intact) -->
   <div class="doomMsg">
     <div>
       <h1>MISSION FAILED 💥🌍</h1>
@@ -459,15 +537,17 @@
 <script>
   // ===== GIFS (easy to swap) =====
   const BG_WINDY   = "https://media.giphy.com/media/KZoFWq3X8t5S1OzDCv/giphy.gif"; // windy trees soothing
-  const BG_SPRING  = "https://media.giphy.com/media/U1iFjsL5EaLgk/giphy.gif";      // KEEP (your "second GIF")
+  const BG_SPRING  = "https://media.giphy.com/media/U1iFjsL5EaLgk/giphy.gif";      // KEEP
   const BG_EXPLODE = "https://media.giphy.com/media/one2t6IVCI8RG/giphy.gif";      // earth exploding (keep)
 
-  // Ghibli-ish / Ghibli romantic calm GIFs for the Valentine parts:
-  const GIF_VALENTINE_1 = "https://media.giphy.com/media/hrGFiQ3sDtKLpmLWBk/giphy.gif";
+  // (1) First GIF: revert to the earlier “fun romantic” one
+  const GIF_VALENTINE_1 = "https://media.giphy.com/media/4N1wOi78ZGzSB6H7vK/giphy.gif";
+
+  // Second GIF stays as-is (you said it’s okay)
   const GIF_VALENTINE_2 = "https://media.giphy.com/media/VGACXbkf0AeGs/giphy.gif";
 
-  // Love screen “I love you” GIF (swap if you want another)
-  const GIF_ILOVEYOU = "https://media.giphy.com/media/6xSCCCrqh5UqKADRb9/giphy.gif";
+  // (4) I love you screen: anime tight hug (Ghibli/Howl+Sophie)
+  const GIF_ILOVEYOU = "https://media1.tenor.com/m/AH5PNAFwozkAAAAd/ghibli-howl.gif";
 
   const bgEl = document.getElementById("bg");
   const mainGif = document.getElementById("mainGif");
@@ -486,7 +566,6 @@
   const foreverOverlay = document.getElementById("foreverOverlay");
   const foreverBtn = document.getElementById("foreverBtn");
 
-  const loveScreen = document.getElementById("loveScreen");
   const loveGif = document.getElementById("loveGif");
 
   let stage = 1; // 1=valentine, 2=forever question, 3=popup shown, 4=love screen
@@ -538,12 +617,8 @@
   }
   function hideConfirm(){ confirmOverlay.classList.remove("show"); }
 
-  function showForeverPopup(){
-    foreverOverlay.classList.add("show");
-  }
-  function hideForeverPopup(){
-    foreverOverlay.classList.remove("show");
-  }
+  function showForeverPopup(){ foreverOverlay.classList.add("show"); }
+  function hideForeverPopup(){ foreverOverlay.classList.remove("show"); }
 
   function goDoom(){
     stopSpring();
@@ -565,27 +640,24 @@
     }
 
     if(stage === 2){
-      setBg(BG_SPRING);          // KEEP this background (your request)
-      mainGif.src = GIF_VALENTINE_2; // still calm/romantic
+      setBg(BG_SPRING);             // KEEP background
+      mainGif.src = GIF_VALENTINE_2; // KEEP second GIF
       question.textContent = "Will you be my valentine forever? 💍💞";
-      hint.textContent = "Calm spring weather… and love all around 🌸";
+      hint.textContent = "";        // (2) nothing else
       startSpring();
     }
 
     if(stage === 3){
-      // show S&T Forever popup
       burstHearts();
       showForeverPopup();
     }
 
     if(stage === 4){
       hideForeverPopup();
-      // show love screen with cute GIF + “I love you”
       document.body.classList.add("love");
-      loveGif.src = GIF_ILOVEYOU;
+      loveGif.src = GIF_ILOVEYOU;   // (4) tight hug anime GIF
       burstHearts();
       startSpring();
-      // lock buttons just in case
       yesBtn.style.pointerEvents = "none";
       noBtn.style.pointerEvents = "none";
       yesBtn.style.opacity = ".6";
@@ -597,26 +669,13 @@
   setStage(1);
 
   yesBtn.addEventListener("click", () => {
-    if(stage === 1){
-      burstHearts();
-      setStage(2);
-      return;
-    }
-    if(stage === 2){
-      setStage(3);
-      return;
-    }
+    if(stage === 1){ burstHearts(); setStage(2); return; }
+    if(stage === 2){ setStage(3); return; }
   });
 
   noBtn.addEventListener("click", () => {
-    if(stage === 1){
-      showConfirm("Are you sure? 😳 (The windy trees are judging you.)");
-      return;
-    }
-    if(stage === 2){
-      showConfirm("ARE YOU SURE? 😭 Forever is cute though…");
-      return;
-    }
+    if(stage === 1){ showConfirm("Are you sure? 😳 (The windy trees are judging you.)"); return; }
+    if(stage === 2){ showConfirm("ARE YOU SURE? 😭"); return; }
   });
 
   goBackBtn.addEventListener("click", hideConfirm);
@@ -626,11 +685,8 @@
     goDoom();
   });
 
-  foreverBtn.addEventListener("click", () => {
-    setStage(4);
-  });
+  foreverBtn.addEventListener("click", () => setStage(4));
 
-  // click outside to close overlays
   confirmOverlay.addEventListener("click", (e) => {
     if(e.target === confirmOverlay) hideConfirm();
   });
